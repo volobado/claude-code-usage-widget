@@ -70,8 +70,8 @@ No third-party packages. Standard library only.
 ## Install
 
 ```powershell
-git clone https://github.com/Vovka666/claude-code-usage.git
-cd claude-code-usage
+git clone https://github.com/Vovka666/claude-code-usage-widget.git
+cd claude-code-usage-widget
 pip install .
 claude-usage            # the widget
 ```
