@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-code-usage"
+version = "1.0.0"
+description = "Lagrange - Claude Code Usage: live session and weekly limits, token spend and context depth for Claude Code"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Volo Bado" }]
+keywords = ["claude", "claude-code", "anthropic", "usage", "usage-tracker",
+            "quota", "rate-limits", "tokens", "context-window", "widget",
+            "desktop-widget", "windows", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Utilities",
+]
+# No third-party dependencies on purpose: a status widget that breaks because
+# of someone else's release is not doing its job.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Vovka666/claude-code-usage"
+Issues = "https://github.com/Vovka666/claude-code-usage/issues"
+
+[project.scripts]
+claude-usage = "claude_usage.__main__:main"
+
+[project.gui-scripts]
+claude-usage-widget = "claude_usage.ui:main"
+
+[tool.setuptools]
+packages = ["claude_usage"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
+ignore = [
+    # Broad excepts are deliberate in the worker thread and around the ledger:
+    # a status widget must degrade, not disappear.
+    "BLE001",
+]

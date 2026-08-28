@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    # Windows-only: the widget talks to the shell and the tray through
+    # advapi32/user32, so importing it anywhere else is meaningless.
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile
+        run: python -m compileall -q claude_usage scripts
+
+      - name: Import every module
+        # Nothing here touches the network or the credential file at import
+        # time; if that ever changes, this step is where it will show up.
+        run: |
+          python -c "import claude_usage, claude_usage.api, claude_usage.chrome, claude_usage.config, claude_usage.doctor, claude_usage.history, claude_usage.i18n, claude_usage.screens, claude_usage.tokens, claude_usage.tray, claude_usage.ui; print(claude_usage.__version__)"
+
+      - name: The icon builds from code
+        run: python scripts/make_icon.py
+
+      - name: CLI responds without an install
+        run: |
+          python -m claude_usage version
+          python -m claude_usage --help
+
+      - name: Survives having nothing to read
+        # No Claude Code on a runner means no credentials and no transcripts;
+        # every layer must report the absence rather than raise.
+        run: |
+          python -c "from claude_usage import api, tokens; print(api.read_credentials()); print(tokens.sync()); print(api.collect_state()['error'])"
+
+      - name: Doctor runs with no Claude Code present
+        run: python -m claude_usage doctor --quick
+        continue-on-error: true
+
+      - name: Lint
+        run: |
+          python -m pip install --quiet ruff
+          ruff check .
+
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --quiet build
+          python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
