@@ -9,7 +9,7 @@ description = "Lagrange - Claude Code Usage: live session and weekly limits, tok
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "Volo Bado" }]
+authors = [{ name = "Voldemar Bado" }]
 keywords = ["claude", "claude-code", "anthropic", "usage", "usage-tracker",
             "quota", "rate-limits", "tokens", "context-window", "widget",
             "desktop-widget", "windows", "cli"]
